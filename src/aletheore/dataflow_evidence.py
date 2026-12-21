@@ -90,8 +90,14 @@ def import_sarif(path: str | Path, repo: str | Path) -> dict:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except DataflowError:
         raise
-    except (OSError, UnicodeError, ValueError, RecursionError) as exc:
-        raise DataflowError(f"cannot read SARIF: {exc.__class__.__name__}") from exc
+    except FileNotFoundError as exc:
+        raise DataflowError(f"cannot read SARIF {path}: not found") from exc
+    except ValueError as exc:
+        raise DataflowError(f"cannot read SARIF {path}: not valid JSON") from exc
+    except RecursionError as exc:
+        raise DataflowError(f"cannot read SARIF {path}: nested too deeply") from exc
+    except OSError as exc:
+        raise DataflowError(f"cannot read SARIF {path}: {exc.__class__.__name__}") from exc
     try:
         return _import_parsed(raw, repo)
     except DataflowError:
